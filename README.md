@@ -33,6 +33,7 @@ Copilot, Cursor, and others.
 | Skill | What it does |
 |-------|--------------|
 | [`jupyter`](skills/jupyter) | Create and structure Jupyter notebooks with a consistent layout and Ruff validation. |
+| [`marimo`](skills/marimo) | Build, convert, validate, deploy, and package marimo notebooks through nested marimo subskills. |
 | [`research`](skills/research) | Manage and query a repository-local library of papers and reference implementations. |
 | [`skillup`](skills/skillup) | Author new Agent Skills that follow the specification. |
 | [`lefthook`](skills/lefthook) | Configure and manage git hooks with lefthook. |
@@ -69,7 +70,7 @@ install the bundle in two commands:
 /plugin install deep-skills@deep-skills
 ```
 
-All eleven skills become available in that session.
+All twelve skills become available in that session.
 
 ### Manually
 
