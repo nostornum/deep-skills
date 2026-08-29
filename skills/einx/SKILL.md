@@ -34,12 +34,20 @@ einx.dot("b n [d], [d] e -> b n e", x, W)
 5. Use flattening `(h w)`, concatenation, ellipses `...`, or implicit outputs only when they make the expression clearer.
 6. Prefer a built-in operation before reaching for a custom one.
 
+## Current API (einx 0.4+)
+
+- Use `einx.id` for layout-only transforms; `einx.rearrange` is deprecated.
+- Specify every input expression explicitly. The former shorthand that inferred a second operand for `dot` and scalar operations was removed.
+- For a custom operation, choose an adapter in the tensor framework namespace, such as `einx.jax.adapt_with_vmap` or `einx.numpy.adapt_numpylike_reduce`; there is no top-level `einx.vmap`, `einx.reduce`, or `einx.elementwise`.
+- Do not use `einx.nn`, `einx.arange`, or `keepdims` on reductions: they were removed or deprecated. Preserve a reduced singleton dimension by grouping it, for example `einx.sum("a ([b])", x)`.
+
 ## Best practices
 
 - Prefer the shortest correct expression that makes axis meaning explicit.
 - Keep axis names semantically meaningful and consistent within the local scope.
 - If an `einx` expression becomes harder to read than the underlying tensor ops, simplify it.
 - For inference failures, first check whether a new output axis, a flattened axis, or a concatenated axis needs an explicit constraint.
+- When a scalar or `dot` expression has no uniquely determined output, write the `->` output explicitly instead of relying on inference.
 
 ## References
 

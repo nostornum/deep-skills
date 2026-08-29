@@ -60,7 +60,7 @@ Grouped and spatial variants are expressed by changing the axis structure rather
 
 ## Normalization
 
-The docs show custom normalization functions adapted with backend helpers such as `adapt_with_vmap`, then vectorized with expressions like:
+The docs show custom normalization functions adapted with a framework-specific helper such as `einx.jax.adapt_with_vmap`, then vectorized with expressions like:
 
 ```python
 x = einnormalize("... [c]", x)
@@ -69,6 +69,8 @@ x = einnormalize("b [s...] c", x)
 ```
 
 Choose the bracketed axes based on what should be normalized together.
+
+`adapt_with_vmap` requires a framework with `vmap` support (for example JAX, PyTorch, or MLX). For NumPy-like custom reductions, use `einx.numpy.adapt_numpylike_reduce` instead.
 
 ## Attention
 

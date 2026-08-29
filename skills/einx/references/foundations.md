@@ -59,7 +59,18 @@ Start with built-ins first. They make code easier to read and align better with 
 
 ## Backends
 
-The same notation is designed to work across multiple tensor backends, including NumPy, PyTorch, JAX, and TensorFlow.
+The same notation is designed to work across multiple tensor backends, including NumPy, PyTorch, JAX, TensorFlow, MLX, tinygrad, and Array API-compatible arrays. The available implementation can be selected with the `backend` argument when needed (for example, `backend="torch.numpylike"`); not every backend implementation supports every operation.
+
+## Custom operations in einx 0.4+
+
+Adapt custom operations through a framework-specific adapter. `adapt_with_vmap` is appropriate only for frameworks with `vmap` support, such as JAX, PyTorch, and MLX:
+
+```python
+ein_op = einx.jax.adapt_with_vmap(my_operation)
+result = ein_op("a [b c] -> a", x)
+```
+
+For functions with NumPy-like `axis` semantics, use the corresponding `adapt_numpylike_reduce` or `adapt_numpylike_elementwise` adapter. Do not use the removed top-level `einx.vmap`, `einx.reduce`, or `einx.elementwise` APIs.
 
 ## Source
 
