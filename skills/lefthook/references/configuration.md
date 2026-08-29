@@ -17,7 +17,7 @@ Full property reference extracted from the [lefthook source docs](https://github
 | `output` | Control which output sections are printed |
 | `remotes` | Pull hook configs from remote git repositories |
 | `skip_lfs` | Skip git-lfs hooks |
-| `glob_matcher` | Glob engine to use (`glob` or `doublestar`) |
+| `glob_matcher` | Glob engine: the default `glob`, or `doublestar` for standard zero-or-more-directory `**` behavior |
 | `templates` | Named string templates that can be referenced as `{template-name}` in `run` values |
 | `source_dir` | Custom directory for scripts (default: `.lefthook/`) |
 | `source_dir_local` | Custom directory for local scripts |
@@ -72,6 +72,8 @@ Items in the `jobs:` list (or keys in the `commands:` map).
 | `exclude` | Glob pattern or list to exclude from file templates |
 | `file_types` | Filter by file type: `text`, `binary`, `executable`, `not executable`, `symlink`, `not symlink`, or MIME type (e.g. `text/html`) |
 | `files` | Custom command to generate files for `{files}` template (overrides hook-level) |
+
+`glob` is evaluated from the repository root even when `root` changes the working directory. With the default matcher, `**` matches one or more directories, so `src/**/*.py` excludes `src/file.py`; use an additional `src/*.py` pattern or `glob_matcher: doublestar` if both are intended.
 
 ### Flow control
 
@@ -156,7 +158,7 @@ remotes:
 
 ## `lefthook-local.yml`
 
-Personal overrides merged on top of `lefthook.yml`. Not committed; add to global `~/.gitignore`.
+Personal overrides merged on top of `lefthook.yml`. It may use any supported config format (and can be used without a main config). Keep it uncommitted by adding it to the global `~/.gitignore`.
 
 - Named jobs (with `name:`) are merged by name
 - Unnamed jobs are appended

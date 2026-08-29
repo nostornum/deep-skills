@@ -3,7 +3,7 @@ name: lefthook
 description: Configure and manage git hooks with lefthook. Use when setting up pre-commit, pre-push, or other git hooks, adding linting/formatting/type-checking to a commit workflow, writing or editing lefthook.yml, or troubleshooting hook execution. Covers jobs, parallel execution, staged file filtering, stage_fixed, skip/only conditions, and lefthook-local overrides.
 license: MIT
 metadata:
-  version: "1.0"
+  version: "1.1"
 ---
 
 # lefthook
@@ -44,9 +44,11 @@ Lefthook reads the first config file it finds (use only one format per project):
 
 | Format | File names |
 |--------|-----------|
-| YAML   | `lefthook.yml`, `.lefthook.yml`, `.config/lefthook.yml` |
-| TOML   | `lefthook.toml`, `.lefthook.toml` |
-| JSON   | `lefthook.json`, `.lefthook.json` |
+| YAML   | `lefthook.yml` / `lefthook.yaml`, with optional leading dot or `.config/` location |
+| TOML   | `lefthook.toml`, with optional leading dot or `.config/` location |
+| JSON   | `lefthook.json` or `lefthook.jsonc`, with optional leading dot or `.config/` location |
+
+Keep exactly one main config in a project: if several are present, Lefthook picks one without reporting which. A corresponding `lefthook-local` file may use any supported format, and can be used by itself for local-only hooks.
 
 ## Config structure
 
@@ -99,6 +101,7 @@ pre-commit:
 | `{push_files}` | Committed but not yet pushed files |
 | `{all_files}` | All git-tracked files |
 | `{files}` | Output of a custom `files:` command |
+| `{cmd}` | The shared command/script value; useful for local wrappers |
 | `{0}` | All git hook arguments as a single string |
 | `{1}`, `{2}` … | Individual git hook arguments |
 | `{lefthook_job_name}` | Current job name |
@@ -119,6 +122,8 @@ pre-commit:
 | `fail_text` | Custom failure message |
 | `priority` | Execution order when sequential (0 = last) |
 | `group` | Nested sub-jobs with their own `parallel`/`piped` flow |
+
+`glob` is evaluated from the Git repository root even when `root` changes the working directory. With Lefthook's default glob matcher, `src/**/*.py` does not match `src/file.py`; add a separate `src/*.py` pattern or configure `glob_matcher: doublestar` when that behavior is needed.
 
 ## Common patterns
 
@@ -197,14 +202,15 @@ Named jobs (those with `name:`) are merged by name; unnamed jobs are appended.
 lefthook install          # install hooks into .git/hooks/
 lefthook uninstall        # remove hooks
 lefthook run pre-commit   # run a hook manually
-lefthook run pre-commit --commands lint  # run a specific command
+lefthook run pre-commit --job lint        # run a named job
+lefthook run pre-commit --command lint    # run a legacy commands: entry
 lefthook validate         # validate lefthook.yml
 lefthook dump             # print the merged effective config
 ```
 
 ## Tips
 
-- Always run `lefthook install` after adding or changing `lefthook.yml`
+- Run `lefthook install` after cloning a non-NPM project. Changing the config does not require reinstallation: Lefthook reads it each time a hook runs. The NPM package installs hooks through its postinstall script.
 - Use `parallel: true` at the hook level to speed up independent jobs
 - Use `piped: true` when jobs must run in order and depend on each other
 - `stage_fixed: true` is only meaningful on the `pre-commit` hook
